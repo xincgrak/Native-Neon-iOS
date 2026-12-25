@@ -13,7 +13,8 @@ Native SwiftUI iOS project structured for zero-config building on **Codemagic** 
 1. Connect this Git repository to **Codemagic**.
 2. Codemagic will automatically detect `codemagic.yaml`.
 3. Pick a workflow:
-   - **`Neon Striker iOS (Unsigned Build)` (`ios-simulator`)** — Compiles immediately with **no Apple Developer account or certificates required** and outputs `NeonStriker-Simulator.app.zip`.
+   - **`Neon Striker iOS (Unsigned IPA)` (`ios-unsigned-ipa`)** — Compiles for real iPhone/iPad hardware with **no Apple Developer account required** and outputs `NeonStriker-unsigned.ipa` (ready to sideload/re-sign with Sideloadly, AltStore, etc.).
+   - **`Neon Striker iOS (Simulator ZIP)` (`ios-simulator`)** — Compiles for the iOS Simulator and outputs `NeonStriker-Simulator.app.zip`.
    - **`Neon Striker iOS (Signed IPA / TestFlight)` (`ios-release`)** — Connect your Apple Developer account in Codemagic (*Team settings → Integrations → Developer Portal*) to produce a signed `.ipa` for TestFlight / App Store Connect.
 
 ## Before Publishing to the App Store
