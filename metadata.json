@@ -1,0 +1,6 @@
+{
+  "name": "Neon Striker",
+  "description": "A tactical top-down arcade shooter featuring dual currencies (coins & gems), distinct weapon physics and recoil patterns, upgradeable gun and player stats, stages, and custom challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

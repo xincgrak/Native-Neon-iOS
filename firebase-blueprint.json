@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "CloudSave": {
+      "title": "CloudSave",
+      "description": "Cloud save snapshot of a Neon Striker player's progression, inventory, stages, challenges, achievements, skins, and custom rooms.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the save owner"
+        },
+        "saveVersion": {
+          "type": "integer",
+          "description": "Cloud save schema version"
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current Coins balance"
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Current Gems balance"
+        },
+        "selectedWeaponId": {
+          "type": "string",
+          "description": "Currently equipped weapon ID"
+        },
+        "selectedPlayerSkinId": {
+          "type": "string",
+          "description": "Currently equipped operative chassis skin ID"
+        },
+        "totalKills": {
+          "type": "integer",
+          "description": "Lifetime enemy kills"
+        },
+        "totalRuns": {
+          "type": "integer",
+          "description": "Lifetime combat runs completed or attempted"
+        },
+        "playerStats": {
+          "type": "object",
+          "description": "Operative bio-mod upgrade levels (1..20) and Drive Mode unlock boolean"
+        },
+        "weapons": {
+          "type": "object",
+          "description": "Map of weaponId to unlock state, 6 stat levels, and equipped weapon skin ID"
+        },
+        "stages": {
+          "type": "object",
+          "description": "Map of stageId string to unlocked, completed, bestStars, and highScore"
+        },
+        "challenges": {
+          "type": "object",
+          "description": "Map of challengeId to completedCount and bestScore"
+        },
+        "watchedFilmIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of watched story film IDs"
+        },
+        "claimedAchievementIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of claimed achievement IDs"
+        },
+        "unlockedSkinIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of unlocked player and gun skin IDs"
+        },
+        "customRooms": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Structured Room Builder custom arena definitions"
+        },
+        "deviceLabel": {
+          "type": "string",
+          "description": "Device model label of the last device to upload this save"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when cloud save was first created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of most recent cloud save sync"
+        }
+      },
+      "required": [
+        "userId",
+        "saveVersion",
+        "coins",
+        "gems",
+        "selectedWeaponId",
+        "selectedPlayerSkinId",
+        "totalKills",
+        "totalRuns",
+        "playerStats",
+        "weapons",
+        "stages",
+        "challenges",
+        "watchedFilmIds",
+        "claimedAchievementIds",
+        "unlockedSkinIds",
+        "customRooms",
+        "deviceLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/cloud_saves/{saveId}": {
+      "schema": { "$ref": "#/entities/CloudSave" },
+      "description": "Stores each authenticated user's Neon Striker cloud save slot (e.g. primary)."
+    }
+  }
+}

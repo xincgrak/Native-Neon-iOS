@@ -1,0 +1,221 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+             id.size() > 0 &&
+             id.size() <= 128 &&
+             !(id in ['.', '..']) &&
+             !id.matches('.*[/\\\\].*');
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() &&
+             request.auth.uid == userId &&
+             isValidId(userId);
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidPlayerStats(stats) {
+      return stats is map &&
+             stats.keys().hasAll([
+               'healthLevel',
+               'speedLevel',
+               'staminaRecoveryLevel',
+               'boostLevel',
+               'fieldMagnetLevel',
+               'overdriveLevel',
+               'nanoRegenLevel',
+               'critModuleLevel'
+             ]) &&
+             stats.keys().hasOnly([
+               'healthLevel',
+               'speedLevel',
+               'staminaRecoveryLevel',
+               'boostLevel',
+               'fieldMagnetLevel',
+               'overdriveLevel',
+               'nanoRegenLevel',
+               'critModuleLevel',
+               'armorPlatingLevel',
+               'kineticSurgeLevel',
+               'phaseEvasionLevel',
+               'salvageScannerLevel',
+               'cooldownMatrixLevel',
+               'overdriveUnlocked'
+             ]) &&
+             isValidIntRange(stats.healthLevel, 1, 20) &&
+             isValidIntRange(stats.speedLevel, 1, 20) &&
+             isValidIntRange(stats.staminaRecoveryLevel, 1, 20) &&
+             isValidIntRange(stats.boostLevel, 1, 20) &&
+             isValidIntRange(stats.fieldMagnetLevel, 1, 20) &&
+             isValidIntRange(stats.overdriveLevel, 1, 20) &&
+             isValidIntRange(stats.nanoRegenLevel, 1, 20) &&
+             isValidIntRange(stats.critModuleLevel, 1, 20) &&
+             (!('armorPlatingLevel' in stats) || isValidIntRange(stats.armorPlatingLevel, 1, 20)) &&
+             (!('kineticSurgeLevel' in stats) || isValidIntRange(stats.kineticSurgeLevel, 1, 20)) &&
+             (!('phaseEvasionLevel' in stats) || isValidIntRange(stats.phaseEvasionLevel, 1, 20)) &&
+             (!('salvageScannerLevel' in stats) || isValidIntRange(stats.salvageScannerLevel, 1, 20)) &&
+             (!('cooldownMatrixLevel' in stats) || isValidIntRange(stats.cooldownMatrixLevel, 1, 20)) &&
+             (!('overdriveUnlocked' in stats) || stats.overdriveUnlocked is bool);
+    }
+
+    function isValidCloudSave(data) {
+      return data.keys().hasAll([
+               'userId',
+               'saveVersion',
+               'coins',
+               'gems',
+               'selectedWeaponId',
+               'selectedPlayerSkinId',
+               'totalKills',
+               'totalRuns',
+               'playerStats',
+               'weapons',
+               'stages',
+               'challenges',
+               'watchedFilmIds',
+               'claimedAchievementIds',
+               'unlockedSkinIds',
+               'customRooms',
+               'deviceLabel',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId',
+               'saveVersion',
+               'coins',
+               'gems',
+               'fortuneWheelSpins',
+               'permanentNoAds',
+               'adFreeUntilEpochMs',
+               'verifiedStoreCoins',
+               'verifiedStoreGems',
+               'verifiedStoreSpins',
+               'dailyRewardDay',
+               'lastDailyRewardEpochMs',
+               'selectedWeaponId',
+               'selectedPlayerSkinId',
+               'totalKills',
+               'totalRuns',
+               'playerStats',
+               'weapons',
+               'stages',
+               'challenges',
+               'watchedFilmIds',
+               'claimedAchievementIds',
+               'unlockedSkinIds',
+               'customRooms',
+               'deviceLabel',
+               'syncChecksum',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             isValidId(data.userId) &&
+             isValidIntRange(data.saveVersion, 1, 10) &&
+             isValidIntRange(data.coins, 0, 100000000) &&
+             isValidIntRange(data.gems, 0, 10000000) &&
+             (!('fortuneWheelSpins' in data) || isValidIntRange(data.fortuneWheelSpins, 0, 100000)) &&
+             (!('permanentNoAds' in data) || data.permanentNoAds is bool) &&
+             (!('adFreeUntilEpochMs' in data) || (data.adFreeUntilEpochMs is int && data.adFreeUntilEpochMs >= 0)) &&
+             (!('verifiedStoreCoins' in data) || isValidIntRange(data.verifiedStoreCoins, 0, 100000000)) &&
+             (!('verifiedStoreGems' in data) || isValidIntRange(data.verifiedStoreGems, 0, 10000000)) &&
+             (!('verifiedStoreSpins' in data) || isValidIntRange(data.verifiedStoreSpins, 0, 100000)) &&
+             (!('dailyRewardDay' in data) || isValidIntRange(data.dailyRewardDay, 0, 10000)) &&
+             (!('lastDailyRewardEpochMs' in data) || (data.lastDailyRewardEpochMs is int && data.lastDailyRewardEpochMs >= 0)) &&
+             isValidString(data.selectedWeaponId, 1, 64) &&
+             isValidString(data.selectedPlayerSkinId, 1, 64) &&
+             isValidIntRange(data.totalKills, 0, 100000000) &&
+             isValidIntRange(data.totalRuns, 0, 10000000) &&
+             isValidPlayerStats(data.playerStats) &&
+             data.weapons is map && data.weapons.size() <= 60 &&
+             data.stages is map && data.stages.size() <= 60 &&
+             data.challenges is map && data.challenges.size() <= 60 &&
+             data.watchedFilmIds is list && data.watchedFilmIds.size() <= 120 &&
+             data.claimedAchievementIds is list && data.claimedAchievementIds.size() <= 120 &&
+             data.unlockedSkinIds is list && data.unlockedSkinIds.size() <= 400 &&
+             data.customRooms is list && data.customRooms.size() <= 40 &&
+             isValidString(data.deviceLabel, 1, 80) &&
+             (!('syncChecksum' in data) || isValidString(data.syncChecksum, 16, 128)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // ===============================================================
+    // Cloud Save Documents
+    // ===============================================================
+    match /users/{userId}/cloud_saves/{saveId} {
+      allow get: if isOwner(userId) && isValidId(saveId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(saveId) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidCloudSave(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(saveId) &&
+                       isValidCloudSave(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'saveVersion',
+                         'coins',
+                         'gems',
+                         'fortuneWheelSpins',
+                         'permanentNoAds',
+                         'adFreeUntilEpochMs',
+                         'verifiedStoreCoins',
+                         'verifiedStoreGems',
+                         'verifiedStoreSpins',
+                         'dailyRewardDay',
+                         'lastDailyRewardEpochMs',
+                         'selectedWeaponId',
+                         'selectedPlayerSkinId',
+                         'totalKills',
+                         'totalRuns',
+                         'playerStats',
+                         'weapons',
+                         'stages',
+                         'challenges',
+                         'watchedFilmIds',
+                         'claimedAchievementIds',
+                         'unlockedSkinIds',
+                         'customRooms',
+                         'deviceLabel',
+                         'syncChecksum',
+                         'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(saveId);
+    }
+
+    // ===============================================================
+    // Default Deny Catch-All
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
