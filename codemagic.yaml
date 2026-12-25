@@ -1,0 +1,66 @@
+workflows:
+  ios-simulator:
+    name: Neon Striker iOS (Unsigned Build)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate --spec project.yml
+      - name: Build for iOS Simulator
+        script: |
+          xcodebuild \
+            -project NeonStriker.xcodeproj \
+            -scheme NeonStriker \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            clean build
+      - name: Package simulator app artifact
+        script: |
+          mkdir -p build/artifacts
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/DerivedData/Build/Products/Debug-iphonesimulator/NeonStriker.app \
+            build/artifacts/NeonStriker-Simulator.app.zip
+    artifacts:
+      - build/artifacts/NeonStriker-Simulator.app.zip
+
+  ios-release:
+    name: Neon Striker iOS (Signed IPA / TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.xincgrak.neonstriker
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate --spec project.yml
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
+      - name: Build IPA for App Store / TestFlight
+        script: |
+          xcode-project build-ipa \
+            --project NeonStriker.xcodeproj \
+            --scheme NeonStriker
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
